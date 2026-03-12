@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+<!-- НАСЛЕДУЕМ от base.html -->
+<!-- Теперь все содержимое base.html доступно здесь -->
+
+{% block title %}Главная - Мой Блог{% endblock %}
+<!-- ПЕРЕОПРЕДЕЛЯЕМ блок title -->
+<!-- Теперь вкладка браузера: "Главная - Мой Блог" -->
+
+{% block content %}
+<!-- НАПОЛНЯЕМ блок content -->
+
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto text-center">
+        <!-- Bootstrap сетка:
+        - row: строка
+        - col-md-8: колонка шириной 8/12 на средних экранах
+        - mx-auto: центрирование по горизонтали
+        - text-center: выравнивание текста по центру
+        -->
+        <h1 class="display-4 mb-3">Добро пожаловать в мой блог!</h1>
+        <!-- display-4: большой заголовок -->
+        <p class="lead text-muted">Здесь я делюсь своими мыслями, идеями и опытом</p>
+        <!-- lead: выделенный абзац, text-muted: серый цвет -->
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<!-- Показываем только авторизованным пользователям -->
+<div class="text-center mb-4">
+    <a href="{% url 'new_post' %}" class="btn btn-gradient btn-lg">
+        <i class="fas fa-plus-circle"></i> Создать новый пост
+    </a>
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- Начало цикла по постам -->
+    {% for post in posts %}
+    <!-- posts - переменная, переданная из views.py -->
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <!-- Адаптивная сетка:
+        - На мобильных: 1 колонка
+        - На планшетах (md): 2 колонки (12/6=2)
+        - На десктопах (lg): 3 колонки (12/4=3)
+        - mb-4: margin-bottom между карточками
+        -->
+
+        <div class="card post-card h-100">
+            <!-- card: компонент Bootstrap для карточек -->
+            <!-- h-100: высота 100% (все карточки одинаковой высоты) -->
+
+            {% if post.image %}
+            <!-- Проверяем, есть ли у поста изображение -->
+            <img src="{{ post.image.url }}" class="card-img-top post-image" alt="{{ post.title }}">
+            <!-- post.image.url - URL загруженного изображения -->
+            <!-- alt - альтернативный текст для доступности и SEO -->
+            {% else %}
+            <!-- Если изображения нет -->
+            <div class="card-img-top post-image bg-light d-flex align-items-center justify-content-center">
+                <!-- bg-light: светлый фон -->
+                <!-- d-flex + align-items/justify-content: центрирование по вертикали и горизонтали -->
+                <i class="fas fa-image fa-3x text-secondary"></i>
+                <!-- Иконка изображения -->
+            </div>
+            {% endif %}
+
+            <div class="card-body">
+                <!-- Внутреннее содержимое карточки -->
+                <h5 class="card-title">{{ post.title }}</h5>
+                <!-- Заголовок поста -->
+
+                <p class="card-text text-muted">
+                    <small>
+                        <!-- Мета-информация -->
+                        <i class="fas fa-user"></i> {{ post.author }} |
+                        <i class="fas fa-calendar"></i> {{ post.published_date|date:"d.m.Y" }}
+                        <!-- Фильтр date: форматирование даты -->
+                        <!-- "d.m.Y" = 15.01.2023 -->
+                    </small>
+                </p>
+
+                <p class="card-text">
+                    {{ post.text|truncatechars:150 }}
+                    <!-- Фильтр truncatechars: обрезает текст до 150 символов -->
+                    <!-- Добавляет "..." в конце -->
+                </p>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Горизонтальное выравнивание -->
+                    <a href="{% url 'post_detail' pk=post.pk %}" class="btn btn-outline-primary btn-sm">
+                        Читать далее <i class="fas fa-arrow-right"></i>
+                    </a>
+
+                    {% if user.is_authenticated and user == post.author %}
+                    <!-- Проверяем: пользователь авторизован И он автор поста -->
+                    <div>
+                        <a href="{% url 'post_edit' pk=post.pk %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% empty %}
+    <!-- Срабатывает, если posts пустой (нет постов) -->
+    <div class="col-12 text-center py-5">
+        <!-- col-12: колонка на всю ширину -->
+        <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+        <h3>Пока нет постов</h3>
+        <p class="text-muted">Будьте первым, кто опубликует запись!</p>
+    </div>
+    {% endfor %}
+    <!-- Конец цикла -->
+</div>
+{% endblock %}
+<!-- Конец блока content -->

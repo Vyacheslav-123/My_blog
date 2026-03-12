@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- Декларация типа документа HTML5 -->
+<html lang="ru">
+<!-- <html> корневой элемент, lang="ru" язык страницы -->
+<head>
+    <!-- Мета-информация для браузера и поисковиков -->
+    <meta charset="UTF-8">
+    <!-- Кодировка UTF-8 (поддержка русских букв) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Адаптивность для мобильных устройств -->
+
+    <title>{% block title %}Мой Блог{% endblock %}</title>
+    <!-- Блок title - можно переопределить в дочерних шаблонах -->
+    <!-- По умолчанию: "Мой Блог" -->
+
+    <!-- Подключаем Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap - CSS фреймворк для быстрой стилизации -->
+
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Наши кастомные стили -->
+    <style>
+        /* CSS внутри HTML (в реальном проекте лучше вынести в отдельный файл) */
+        body {
+            background-color: #f8f9fa;  /* Светло-серый фон */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;  /* Увеличенный размер шрифта */
+        }
+
+        .post-card {
+            transition: transform 0.3s, box-shadow 0.3s;  /* Плавные анимации */
+            border: none;  /* Убираем стандартную рамку */
+            border-radius: 15px;  /* Закругленные углы */
+            overflow: hidden;  /* Обрезаем содержимое по границам */
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);  /* Поднимаем карточку при наведении */
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);  /* Тень при наведении */
+        }
+
+        .post-image {
+            height: 250px;  /* Фиксированная высота */
+            object-fit: cover;  /* Растягиваем изображение с сохранением пропорций */
+            width: 100%;  /* Ширина 100% родителя */
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* Градиентный фон */
+            color: white;
+            margin-top: 50px;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+        }
+
+        .btn-gradient:hover {
+            background: linear-gradient(45deg, #764ba2, #667eea);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <!-- Bootstrap классы:
+        - navbar: базовый класс навигации
+        - navbar-expand-lg: раскрывается на больших экранах
+        - navbar-dark: светлый текст
+        - bg-dark: темный фон
+        - shadow-sm: маленькая тень
+        -->
+        <div class="container">
+            <!-- container: центрирует содержимое -->
+            <a class="navbar-brand" href="{% url 'post_list' %}">
+                <!-- {% url 'post_list' %} - генерация URL по имени маршрута -->
+                <i class="fas fa-blog"></i> Мой Блог
+                <!-- Font Awesome иконка блога -->
+            </a>
+
+            <div class="navbar-nav ms-auto">
+                <!-- ms-auto: выравнивание вправо -->
+
+                {% if user.is_authenticated %}
+                    <!-- Проверка: авторизован ли пользователь? -->
+                    <span class="nav-item nav-link text-light">
+                        Привет, {{ user.username }}!
+                        <!-- Вывод имени пользователя -->
+                    </span>
+                    <a class="nav-item nav-link" href="{% url 'admin:logout' %}">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </a>
+                {% else %}
+                    <!-- Если не авторизован -->
+                    <a class="nav-item nav-link" href="{% url 'admin:login' %}">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основное содержимое -->
+    <div class="container mt-4">
+        <!-- mt-4: margin-top 1.5rem -->
+        {% block content %}{% endblock %}
+        <!-- БЛОК content - тут будет подставляться содержимое дочерних шаблонов -->
+        <!-- Каждый шаблон, который расширяет base.html, должен заполнить этот блок -->
+    </div>
+
+    <!-- Футер (подвал сайта) -->
+    <footer class="footer py-4 mt-5">
+        <!-- py-4: padding-top и padding-bottom -->
+        <div class="container text-center">
+            <p class="mb-0">
+                &copy; {% now "Y" %} Мой Блог. Все права защищены.
+                <!-- {% now "Y" %} - тег шаблона, выводит текущий год -->
+            </p>
+            <p class="mt-2">
+                <small>Создано с помощью Django и Bootstrap</small>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Подключаем JavaScript Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap Bundle включает Popper.js для dropdowns, tooltips, popovers -->
+</body>
+</html>
